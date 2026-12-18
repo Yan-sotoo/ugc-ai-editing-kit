@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI video editing setup</title>
+<meta name="description" content="Set up Claude Code as your short-form video editor: one prompt installs free, local editing tools and skills, then Claude edits your raw footage to match any reference video.">
+<meta property="og:title" content="AI video editing setup">
+<meta property="og:description" content="Set up Claude Code as your short-form video editor: one prompt installs free, local editing tools and skills, then Claude edits your raw footage to match any reference video.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yan-sotoo.github.io/ugc-ai-editing-kit/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24152b;--ink:#fff;--soft:#d9cfe0;--dusk:#8f7aa8;--rose:#ff8fa3;--line:#3a2742}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+a{color:var(--rose)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.01em}
+h3{font-size:21px;font-weight:500;line-height:1.25;margin:0 0 .35em}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0f0812;border:1px solid var(--line);border-radius:6px;padding:.1em .35em;color:#ffd6de}
+pre code{display:block;padding:14px 16px;border-radius:10px;white-space:pre-wrap;color:var(--ink)}
+.muted{color:var(--soft)}.small{font-size:14px;color:var(--soft)}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav a{color:var(--soft);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--bg2)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--rose);cursor:pointer;background:transparent;color:var(--ink)}
+.btn.main{background:var(--rose);color:#1a0f1f}
+.btn:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center}
+.lead{font-size:19px;color:var(--soft)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pic{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;justify-items:start}
+.phone{width:min(240px,52vw);aspect-ratio:9/19.5;background:#050307;border-radius:34px;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 0 0 2px #3d2b46}
+.scr{height:100%;border-radius:26px;overflow:hidden;display:grid;grid-template-rows:47% 9% 44%;background:#000}
+.cam{position:relative;background:linear-gradient(160deg,#4a3352,#20142a 70%)}
+.cam svg{position:absolute;inset:0;width:100%;height:100%}
+.ttl{position:absolute;top:8%;left:0;right:0;text-align:center;font:600 13px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.cap{background:#000;display:grid;place-items:center;font:600 14px Inter,sans-serif;color:#fff}
+.rec{position:relative;background:#f4f1f6;padding:9px}
+.win{height:100%;border-radius:6px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);padding:10px;display:grid;gap:7px;align-content:start}
+.win i{display:block;height:7px;border-radius:4px;background:#e2dbe7}.win i.k{background:var(--rose);width:55%}
+.tmr{position:absolute;right:12px;bottom:12px;background:#1a0f1f;color:#fff;font:600 12px ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:6px}
+.labels{display:grid;gap:44px;font-size:14px;color:var(--soft)}
+.labels b{display:block;color:var(--ink);font-weight:600}
+.tl{grid-column:1/-1;width:100%;background:#0f0812;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;position:relative;overflow:hidden}
+.trk{display:flex;gap:3px;height:22px}.trk span{border-radius:4px;background:var(--dusk)}.trk.v span:nth-child(odd){background:#b39bd0}
+.trk.a span{background:#3e2a49;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--soft)}
+.trk.s span{background:var(--rose)}
+.wave{height:22px;display:flex;align-items:center;gap:2px}.wave i{flex:1;background:#6e5a85;border-radius:2px}
+.head{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:8%;animation:play 9s linear infinite}
+@keyframes play{to{left:96%}}
+.tlk{font-size:12px;color:var(--soft);display:flex;justify-content:space-between}
+/* progress */
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:0 0 28px}
+.bar{height:12px;border-radius:999px;background:#0f0812;border:1px solid var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--rose);transition:width .3s}
+/* steps */
+.steps{display:grid;gap:0;counter-reset:s}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;padding:26px 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--dusk);display:grid;place-items:center;cursor:pointer;background:transparent;color:transparent;font-size:22px}
+.tick[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#1a0f1f}
+.step.done h3{color:var(--soft)}
+.step ul,.step ol{margin:.2em 0 1em;padding-left:1.2em;max-width:68ch}.step li{margin:.25em 0}
+.prompt span{overflow-wrap:anywhere}
+.prompt{position:relative;background:#0f0812;border:1px solid var(--rose);border-radius:14px;padding:18px 18px 70px;font-size:16px;max-width:760px}
+.prompt .btn{position:absolute;left:18px;bottom:14px}
+.cbox{position:relative;max-width:760px}.cbox button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;font:600 13px Inter,sans-serif}
+.cbox pre code{padding-right:76px}
+/* chat */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}}
+.chat{display:grid;gap:10px}
+.msg{max-width:88%;padding:12px 15px;border-radius:16px;font-size:15px;line-height:1.5}
+.me{justify-self:end;background:var(--rose);color:#1a0f1f;border-bottom-right-radius:4px}
+.ai{justify-self:start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.att{display:inline-block;margin:6px 6px 0 0;padding:3px 9px;border-radius:999px;background:rgba(26,15,31,.15);font-size:13px}
+.ai .att{background:#0f0812}
+.words{display:grid;gap:0}
+.words div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.words b{color:var(--rose);font-weight:600}
+/* formats */
+.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:40px}
+.fmt div{padding:16px 0;border-top:1px solid var(--line)}
+.fmt b{display:block;font:500 18px "Inter Tight",Inter,sans-serif;margin-bottom:4px}
+.fmt span{color:var(--soft);font-size:15px}
+.fmt code{font-size:12px}
+/* tips */
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px 40px}
+.tips h3{color:var(--rose)}
+/* table */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}
+th{color:var(--soft);font-weight:600}
+details{border-top:1px solid var(--line);padding:6px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:500 18px "Inter Tight",Inter,sans-serif}
+details p,details ul{margin:.2em 0 1em}
+footer{border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1a0f1f;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.words div{grid-template-columns:minmax(0,1fr);gap:4px}.labels{display:none}.pic{grid-template-columns:minmax(0,1fr);justify-items:center}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#install">Install</a><a href="#first-edit">First edit</a><a href="#formats">Formats</a><a href="#filming">Filming tips</a><a href="#fixes">Fixes</a><a href="#faq">FAQ</a>
+</div></nav>
+
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Edit your short-form videos with Claude</h1>
+<p class="lead">Send Claude a video you want to copy, then your raw footage. It cuts yours to match: hook, captions, cut rhythm, sound effects and timing. It exports 1080x1920 at 60fps for TikTok, Reels and Shorts.</p>
+<div class="row">
+<button class="btn main" type="button" data-copy="prompt">Copy the setup prompt</button>
+<a class="btn" id="dl" href="ugc-ai-editing-kit.zip" download>Download the kit (.zip)</a>
+</div>
+<p class="small" id="dlnote" style="margin-top:14px">Set up once, about 10 minutes. Free, open-source tools that run on your own computer.</p>
+</div>
+<div class="pic" aria-label="Example of a finished edit: face-cam on top, caption bar in the middle, screen recording with a timer below, and the timeline under it">
+<div class="phone"><div class="scr">
+<div class="cam"><div class="ttl">quitting my 9-5 with AI 😭</div>
+<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b9a0"/><stop offset="1" stop-color="#b98068"/></linearGradient></defs><path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#2b1d33"/><path d="M28 100c3-14 11-21 22-21s19 7 22 21z" fill="#3a2845"/><rect x="43" y="56" width="14" height="14" rx="5" fill="#b98068"/><ellipse cx="50" cy="46" rx="15" ry="18" fill="url(#sk)"/><path d="M35 41c0-12 7-19 15-19s15 7 15 19c-3-6-8-9-15-9s-12 3-15 9z" fill="#1b1220"/><ellipse cx="44" cy="47" rx="1.6" ry="2" fill="#2a1a22"/><ellipse cx="56" cy="47" rx="1.6" ry="2" fill="#2a1a22"/><path d="M45 56q5 3 10 0" stroke="#7a4a3d" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M8 96l20-6 6 10H8z" fill="#c9c3cf"/><path d="M92 96l-20-6-6 10h26z" fill="#c9c3cf"/></svg></div>
+<div class="cap">find a viral clip</div>
+<div class="rec"><div class="win"><i class="k"></i><i></i><i style="width:80%"></i><i style="width:65%"></i><i style="width:90%"></i><i style="width:40%"></i></div><div class="tmr" id="tmr">00:12.40</div></div>
+</div></div>
+<div class="labels"><div><b>Face-cam</b>cut on each step, eyes on the screen</div><div><b>Caption bar</b>1 to 4 words, on the spoken frame</div><div><b>Screen recording</b>with the timer and typing sounds</div></div>
+<div class="tl" aria-hidden="true">
+<div class="tlk"><span>0:00</span><span>timeline</span><span>0:21</span></div>
+<div class="trk v"><span style="flex:3"></span><span style="flex:2"></span><span style="flex:2.5"></span><span style="flex:1.6"></span><span style="flex:2.2"></span><span style="flex:1.8"></span><span style="flex:2.4"></span></div>
+<div class="trk s"><span style="flex:.4;opacity:0"></span><span style="flex:.2"></span><span style="flex:.6;opacity:0"></span><span style="flex:.3"></span><span style="flex:.5;opacity:0"></span><span style="flex:.25"></span><span style="flex:.9;opacity:0"></span><span style="flex:.3"></span><span style="flex:.7;opacity:0"></span></div>
+<div class="wave" id="wave"></div>
+<div class="head"></div>
+</div>
+</div>
+</div></header>
+
+<section class="band alt" id="install"><div class="wrap">
+<h2>Set it up once, in six steps</h2>
+<p class="muted">Tick each step as you finish it. This page remembers your progress on this device.</p>
+<div class="prog"><div class="bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="pbar"></span></div><span id="ptext">0 of 6 done</span></div>
+<div class="steps" id="steps">
+
+<div class="step" id="s1"><button class="tick" type="button" id="t1" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Get Claude Code</h3>
+<p>Claude Code is the version of Claude that can run tools on your computer, and that's what does the editing. It needs a paid Claude plan that includes Claude Code.</p>
+<ul>
+<li><b>Easiest:</b> the Claude desktop app for Mac, from <a href="https://claude.ai/download">claude.ai/download</a>. Sign in, then open the <b>Code</b> section.</li>
+<li><b>Prefer a terminal?</b> Install the Claude Code CLI with the steps at <a href="https://code.claude.com/docs/en/quickstart">code.claude.com/docs/en/quickstart</a>.</li>
+<li><b>Windows:</b> use WSL (Ubuntu) and run Claude Code inside it. The kit's installer is built for macOS and Linux.</li>
+</ul>
+</div></div>
+
+<div class="step" id="s2"><button class="tick" type="button" id="t2" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Make a folder for your edits</h3>
+<p>Make a new folder, for example <code>Video Editing</code> in Documents. That's all: in step 4, Claude downloads the kit into it for you.</p>
+<p class="small">Prefer to download it yourself? Use the <a href="ugc-ai-editing-kit.zip" download>Download the kit</a> button, put <code>ugc-ai-editing-kit.zip</code> in the folder (or attach it to your first message) without unzipping it, and use the zip version of the prompt in step 4.</p>
+<p class="small">You'll need about 2 GB of free space. The kit downloads its free models from GitHub during setup.</p>
+</div></div>
+
+<div class="step" id="s3"><button class="tick" type="button" id="t3" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Open Claude Code in that folder</h3>
+<ul>
+<li><b>Desktop app:</b> in Code, start a new session and choose the <code>Video Editing</code> folder.</li>
+<li><b>Terminal:</b> go to the folder and start Claude:</li>
+</ul>
+<div class="cbox"><button type="button" data-copy="cd">Copy</button><pre><code id="cd">cd ~/Documents/"Video Editing" &amp;&amp; claude</code></pre></div>
+</div></div>
+
+<div class="step" id="s4"><button class="tick" type="button" id="t4" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Paste the setup prompt</h3>
+<p>This one message is the whole setup. Claude downloads the kit, reads its setup guide and does every step.</p>
+<div class="prompt"><span id="prompt">Set yourself up as my AI video editor with the UGC AI editing kit. Download it into this folder with: curl -L "https://raw.githubusercontent.com/Yan-sotoo/ugc-ai-editing-kit/main/ugc-ai-editing-kit.zip" -o ugc-ai-editing-kit.zip. Then unzip it, open ugc-ai-editing-kit/SETUP.md and do every step in it: install the toolkit and skills, make sure the self-test passes, then run the onboarding with me.</span>
+<button class="btn main" type="button" data-copy="prompt">Copy prompt</button></div>
+<details style="max-width:760px;margin-top:16px"><summary>Downloaded the zip yourself? Use this prompt instead</summary>
+<div class="prompt"><span id="prompt2">Set yourself up as my AI video editor with the UGC AI editing kit (ugc-ai-editing-kit.zip, attached or in this folder). Unzip it if needed, then open ugc-ai-editing-kit/SETUP.md and do every step in it: install the toolkit and skills, make sure the self-test passes, then run the onboarding with me.</span>
+<button class="btn main" type="button" data-copy="prompt2">Copy prompt</button></div></details>
+</div></div>
+
+<div class="step" id="s5"><button class="tick" type="button" id="t5" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Let it install, and say yes to its requests</h3>
+<p>Claude asks before it runs commands. Allow them (in the desktop app you can allow them for this folder). Here is what happens:</p>
+<ul>
+<li>It checks for <b>ffmpeg</b> (the video engine) and Python. If ffmpeg is missing on a Mac, it installs it with Homebrew. If Homebrew is missing too, it asks you to install it from <a href="https://brew.sh">brew.sh</a>.</li>
+<li>It downloads about 700 MB: a speech-to-text model, face and subject models, a noise remover and two fonts. That's the slow part, 3 to 10 minutes.</li>
+<li>It copies the editing skills into Claude and runs a self-test. Every line should say <b>PASS</b>.</li>
+</ul>
+<p class="small">Everything goes into three folders in your home folder: <code>ugc-kit</code> (tools), <code>.claude/skills</code> (skills) and <code>ugc-edits</code> (your projects).</p>
+</div></div>
+
+<div class="step" id="s6"><button class="tick" type="button" id="t6" aria-pressed="false" aria-label="Mark step done">✓</button><div>
+<h3>Answer about ten questions about your style</h3>
+<p>Claude asks how you like to edit and saves the answers as your own preferences. Every edit follows them, and you can change them any time by saying "change my editing preferences".</p>
+<ul>
+<li>What you make (tutorials, demos, reactions, rankings, personal brand)</li>
+<li>Export size and frame rate (default 1080x1920 at 60fps)</li>
+<li>How tight the cuts are: ultra-tight, tight or natural</li>
+<li>Captions, font and music</li>
+<li>How you'll send footage, and where campaign briefs live</li>
+<li>Names the speech model might misspell, and anything you always or never want</li>
+</ul>
+</div></div>
+</div>
+</div></section>
+
+<section class="band" id="first-edit"><div class="wrap">
+<h2>Every edit is a three-message loop</h2>
+<div class="flow">
+<div>
+<p class="lead">Send a reference first, then your raw footage, then notes. Claude keeps every version and remembers what you approve.</p>
+<ol class="muted" style="padding-left:1.2em;max-width:60ch">
+<li><b style="color:var(--ink)">Reference and assets.</b> Drag in a video you want to copy, plus logos, screen recordings, music or the campaign brief. Claude maps it shot by shot and tells you what's missing.</li>
+<li><b style="color:var(--ink)">Your raw footage.</b> One long take or separate clips (hook, countdown, typing, thumbs-up). Claude transcribes it on your computer, cuts the dead space and rebuilds every beat of the reference. Before sending it, Claude checks the loudness, every cut and the lip sync, and two helper agents watch and listen to it for glitches.</li>
+<li><b style="color:var(--ink)">Notes, then approve.</b> Each round is a new file: <code>01.mp4</code>, <code>01-V2.mp4</code>, <code>01-V3.mp4</code>. Say "approve" and Claude saves the recipe, so your next video in that format starts from it.</li>
+</ol>
+<p class="small">No reference? Send the raw and name a format, like "tier list" or "3-2-1 countdown tutorial".</p>
+</div>
+<div>
+<div class="chat" aria-label="Example conversation">
+<div class="msg me">Here's my reference and the screen recording for this campaign.<br><span class="att">reference.mp4</span><span class="att">screen-recording.mp4</span></div>
+<div class="msg ai">Mapped it: 21s. A 3s hook with a bite and a 3, 2, 1 countdown, then a split screen with 12 face-cam cuts, captions on a black bar and a typing sound on every typing burst. It matches the countdown-timer format. Send your raw when it's ready.</div>
+<div class="msg me">Here's my raw.<br><span class="att">raw.mov</span></div>
+<div class="msg ai">Done: <b>01.mp4</b>, 21.4s, 1080x1920 at 60fps. One change from the reference: the caption bar sits 40px lower so it clears your face.<br><span class="att">01.mp4</span></div>
+<div class="msg me">Too many cuts, and put the thumbs-up at the very end.</div>
+<div class="msg ai">Made <b>01-V2.mp4</b>: about one cut every 2 seconds, and the thumbs-up holds through the last beat.</div>
+<div class="msg me">Approve 01-V2</div>
+<div class="msg ai">Saved. Your next countdown video starts from this recipe.</div>
+</div>
+<p class="small" style="margin-top:10px">Example conversation.</p>
+</div>
+</div>
+
+<h3 style="margin-top:44px">Notes that get fixed fast</h3>
+<div class="words">
+<div><b>"Too many cuts" / "more snappy"</b><span>Changes how often the face-cam cuts. About one shot every 1.5 to 2.5s worked best.</span></div>
+<div><b>"Tighten the dead space"</b><span>Shortens the pauses between phrases. Ultra-tight is 0.05 to 0.10s, right on the next breath.</span></div>
+<div><b>"Match the reference font" / "make the hook bigger"</b><span>Re-measures the reference's text and redraws the title or captions.</span></div>
+<div><b>"Sounds robotic" / "like I'm in a tunnel"</b><span>Undoes heavy noise reduction or speed-up on your voice and uses a gentler method.</span></div>
+<div><b>"Keep my whole face in frame"</b><span>Re-frames that shot with the face detector.</span></div>
+<div><b>"Approve 01-V3"</b><span>Locks that version in and saves what worked for the next one.</span></div>
+</div>
+</div></section>
+
+<section class="band alt" id="formats"><div class="wrap">
+<h2>Seventeen formats it already knows</h2>
+<p class="muted">Each one is a recipe from an approved edit: layout, hook, text sizes, cut rhythm and audio levels. Claude picks the right one from your reference, or you can name it.</p>
+<div class="fmt" id="fmt"></div>
+</div></section>
+
+<section class="band" id="filming"><div class="wrap">
+<h2>Film so the edit is easy</h2>
+<div class="tips">
+<div><h3>Shoot 1080p at 60fps</h3><p>That's the export standard. On iPhone: Settings, Camera, Record Video, 1080p at 60 fps. Vertical, with the phone at eye height.</p></div>
+<div><h3>Leave room for text</h3><p>Titles and captions sit in the top third and the middle. Keep your whole face in frame with some headroom, and don't sit too close for the countdown.</p></div>
+<div><h3>Record 3 seconds of silence</h3><p>Start each take with a quiet beat. Claude uses that room tone to fill the gaps between cuts, so they don't sound choppy.</p></div>
+<div><h3>Quiet room, close mic</h3><p>Turn off fans and the AC if you can. Clean audio needs only a light cleanup; noisy audio needs heavy filtering, which can sound robotic.</p></div>
+<div><h3>Separate clips are fine</h3><p>Hook, countdown, typing and thumbs-up can be separate files. Name them by what's in them (<code>hook.mov</code>, <code>countdown.mov</code>) so Claude doesn't have to guess.</p></div>
+<div><h3>Act out the screen</h3><p>When the screen shows typing, have your hands on the keyboard and eyes on the laptop. During passive moments, like watching a result, you can react, eat or nod.</p></div>
+</div>
+<h3 style="margin-top:40px">Ways to send files</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>How</th><th>Best for</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Drag into the chat</td><td>Desktop app</td><td>Simplest. Claude files them in the project for you.</td></tr>
+<tr><td>Project folder</td><td>Big raws</td><td>Put them in <code>ugc-edits/&lt;Project&gt;/raw</code> and tell Claude the project name.</td></tr>
+<tr><td>Google Drive link</td><td>Files on your phone</td><td>Share the file as "Anyone with the link" and paste the link. Set it back to Restricted afterwards.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="fixes"><div class="wrap">
+<h2>If something goes wrong</h2>
+<p class="muted">Claude handles most of these itself during setup. To re-run the checks any time, ask Claude to run:</p>
+<div class="cbox" style="margin-bottom:24px"><button type="button" data-copy="chk">Copy</button><pre><code id="chk">bash ~/ugc-kit/install.sh --check</code></pre></div>
+<div class="tw"><table class="stack">
+<thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>"ffmpeg is missing"</td><td>Mac: install Homebrew from brew.sh, then let Claude run <code>brew install ffmpeg</code>. Linux: <code>sudo apt-get install -y ffmpeg</code>.</td></tr>
+<tr><td>"externally-managed-environment" or a venv error</td><td>Linux: <code>sudo apt-get install -y python3-venv</code>. Mac: <code>brew install python</code>. Then run the installer again.</td></tr>
+<tr><td>pip can't find onnxruntime or sherpa-onnx</td><td>Your Python is too new or too old. Install Python 3.12, delete <code>~/ugc-kit/venv</code>, and run <code>UGC_PYTHON=$(command -v python3.12) bash install.sh</code>.</td></tr>
+<tr><td>A download failed or has the wrong size</td><td>Run the installer again; it resumes. On a work or school network, GitHub downloads may be blocked.</td></tr>
+<tr><td>Mac says deep-filter "can't be opened"</td><td><code>xattr -d com.apple.quarantine ~/ugc-kit/bin/deep-filter</code></td></tr>
+<tr><td>Claude doesn't seem to know the skills</td><td>Start a new Claude Code session; new skills sometimes load only then. Or say "read ~/.claude/skills/ugc-editor-onboarding/SKILL.md and follow it".</td></tr>
+<tr><td>The video upload is too big for the chat</td><td>Put the file in the project folder instead and tell Claude where it is.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+<h2>Questions people ask</h2>
+<details><summary>Does it cost anything?</summary><p>Only your Claude plan. Every tool and model in the kit is free and open source. There are no API keys, paid transcription or extra accounts.</p></details>
+<details><summary>Does my footage get uploaded somewhere?</summary><p>No third-party service sees it. Transcription, face detection, colour grading and rendering run on your computer. Claude sees the frames, transcripts and files it works with, as in any Claude chat.</p></details>
+<details><summary>Can I use regular Claude chat instead of Claude Code?</summary><p>Partly. The kit has a <code>claude-ai-chat-skills</code> folder you can upload under Settings, Capabilities, Skills. Chat can map a reference and plan the edit, but exporting finished videos needs Claude Code.</p></details>
+<details><summary>What about Claude Code on the web?</summary><p>It works, but two things differ. If the setup prompt can't download the kit there, download the zip with the button, attach it to your first message and use the zip prompt. And the cloud machine resets between sessions, so set up again at the start of each new session (about 10 minutes). For big videos, the desktop app is easier.</p></details>
+<details><summary>Will it work on Windows?</summary><p>Use WSL (Ubuntu) and run Claude Code inside it. Native Windows isn't tested.</p></details>
+<details><summary>How do I change my style later?</summary><p>Say "change my editing preferences". Claude re-asks the questions you want to change and updates your preferences file. It also adds a line there every time you approve a version or correct something.</p></details>
+<details><summary>How do I update the kit?</summary><p>Paste the setup prompt again; it downloads the latest kit. Downloads are skipped when you already have them, and your preferences are never overwritten.</p></details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p class="small">Built on free, open-source tools: ffmpeg; NVIDIA Parakeet speech-to-text (CC-BY-4.0) via sherpa-onnx; YuNet face detection (MIT); Robust Video Matting (GPL-3.0); DeepFilterNet (MIT/Apache-2.0); optional Kokoro voice (Apache-2.0); TikTok Sans and Montserrat fonts (SIL Open Font License). Emoji images come from the iamcal/emoji-data project; the emoji artwork is © Apple.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const FORMATS = [
+  ["3-2-1 countdown tutorial", "countdown-timer-split-tutorial-edit", "A snack bite and a 3, 2, 1 countdown, then a split screen: you working on top, the screen recording with a running timer below, synced typing and click sounds, and a thumbs-up at the end."],
+  ["AI story with an ad break", "ai-story-ad-break-edit", "Your AI animated story stops at a cliffhanger for a quick ad break: you show how you made it, step by step, under a \"resuming in...\" countdown, then the story picks up on the exact same frame."],
+  ["Talking head with a motion graphic on top", "talking-head-top-visual-explainer-edit", "You talk to camera the whole time while a supplied animation plays above, retimed so each beat lands on the word that names it. 1 to 4 word captions, ultra-tight cuts and a dark, high-contrast grade."],
+  ["Logo-tile hook tutorial", "logo-tile-hook-tutorial-edit", "A silent 3-second reaction hook with two logo tiles and a money-emoji title, then a voiced tutorial."],
+  ["Ranking list", "ranking-list-edit", "\"Top 3\" or \"Best ___ for ___\": a numbered list on screen from the first frame, items that snap in as you say them, inline emoji and a slight speed-up."],
+  ["Tier list", "tier-list-edit", "S-to-F rows with item images that pop in and slide to their row, stitched to a product demo."],
+  ["Worth it / not worth it", "worth-it-swipe-demo-edit", "Logos swipe in the verdict's direction with a sound on each verdict, then a product demo."],
+  ["Earnings math", "earnings-math-edit", "A two-line emoji hook, then a demo that walks through the money math as pop-up note cards, ending on a comment CTA."],
+  ["Hook, explainer, product demo", "hook-explainer-product-demo-edit", "An opening hook, talking-head explainer clips, then an online-store product demo with a punch-word sound effect."],
+  ["Hook flash demo", "hook-flash-demo-tight-edit", "Several hook takes over one shared demo: each hook plays uncut after a quick opening flash, and the demo is cut tight."],
+  ["Talking head, title and demo", "talking-head-title-demo-edit", "One raw with hooks, a talking head, a screen demo and a result: one persistent three-line title, jump cuts only, ultra-tight."],
+  ["Platform plus game hook", "game-clip-hook-reference-copy-edit", "\"YouTube + game = money\" hooks: a game-clip inset, punch-in zooms, stats pop-ups and a riser into the demo."],
+  ["Stitch, hook, demo", "stitch-hook-demo-tight-edit", "An uncut third-party clip opens the video, then your hook and a shared demo, with very tight cuts."],
+  ["Viral clip stitch", "viral-clip-stitch-edit", "A viral Short plays first as a stitch, then your hook, a view-count card, an earnings screenshot and the demo."],
+  ["Expert reaction stitch", "professor-stitch-edit", "Opens on an expert's clip under a title bar, then a new hook and the body of an older demo."],
+  ["\"Watch this\" react", "watch-this-react-stitch-edit", "Your green-screen reaction with a viral clip playing inside it, then a hook, a demo and a CTA."],
+  ["Personal brand", "personal-brand-edit", "A talking head with light music, a two-line text hook, 1 to 3 word captions and photo overlays on the beat."]
+];
+$("fmt").innerHTML = FORMATS.map(([n, s, d]) => `<div><b>${n}</b><span>${d}</span><br><code>${s}</code></div>`).join("");
+$("wave").innerHTML = Array.from({length: 64}, (_, i) => `<i style="height:${Math.round(25 + 70 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .45)))}%"></i>`).join("");
+
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+  const text = $(b.dataset.copy).textContent.trim();
+  try { await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected: press Ctrl+C or Cmd+C"); }
+}));
+
+const KEY = "ugc-kit-walkthrough-steps";
+let state = { done: [] };
+const render = () => {
+  for (let i = 1; i <= 6; i++) {
+    const on = state.done.includes(i);
+    $("t" + i).setAttribute("aria-pressed", String(on));
+    $("t" + i).setAttribute("aria-label", on ? "Step done, tap to undo" : "Mark step done");
+    $("s" + i).classList.toggle("done", on);
+  }
+  const n = state.done.length;
+  $("pbar").style.width = (n / 6 * 100) + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", String(n));
+  $("ptext").textContent = n === 6 ? "All set. Send your first reference video." : `${n} of 6 done`;
+};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+for (let i = 1; i <= 6; i++) $("t" + i).addEventListener("click", () => {
+  state.done = state.done.includes(i) ? state.done.filter(x => x !== i) : [...state.done, i].sort();
+  save(); render();
+});
+const start = data => {
+  let saved = data && Array.isArray(data.done) ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} }
+  if (saved && Array.isArray(saved.done)) state.done = saved.done.filter(x => Number.isInteger(x) && x >= 1 && x <= 6);
+  render();
+};
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+let t0 = 12.4;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce) setInterval(() => { t0 = t0 >= 24.9 ? 0.7 : t0 + 0.1; const s = Math.floor(t0); $("tmr").textContent = `00:${String(s).padStart(2, "0")}.${String(Math.round((t0 - s) * 100)).padStart(2, "0")}`; }, 100);
+
+
+}
+</script>
+</body>
+</html>
